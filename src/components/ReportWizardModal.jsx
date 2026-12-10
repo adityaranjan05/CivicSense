@@ -97,6 +97,11 @@ export default function ReportWizardModal({ isOpen, onClose }) {
       return;
     }
 
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      addToast('Voice input requires HTTPS. Please open the site over HTTPS or type your description.', 'warning');
+      return;
+    }
+
     if (isListening) {
       stopVoiceInput();
       return;
@@ -142,7 +147,17 @@ export default function ReportWizardModal({ isOpen, onClose }) {
 
       recognition.onerror = (event) => {
         if (event.error !== 'aborted') {
-          addToast(`Voice input notice: ${event.error}`, 'warning');
+          const errorMessages = {
+            network:
+              'Speech service unreachable (common in Brave/privacy browsers or blocked networks). Please use Chrome/Edge on HTTPS or type your complaint.',
+            'not-allowed':
+              'Microphone permission denied. Please allow microphone access in your browser settings.',
+            'service-not-allowed':
+              'Speech recognition is blocked by your browser settings. Please use Chrome/Edge or type your complaint.',
+            'no-speech': 'No speech detected. Please speak clearly and try again.',
+            'audio-capture': 'No microphone detected. Please check your audio input device.'
+          };
+          addToast(errorMessages[event.error] || `Voice input notice: ${event.error}`, 'warning');
         }
         stopVoiceInput();
       };
