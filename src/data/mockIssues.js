@@ -603,6 +603,451 @@ export const INITIAL_ISSUES = [
       detectedKeywords: ["tree limbs", "power cables", "overhead", "sparking", "windy weather"],
       reasoning: "Electrical line interference by heavy vegetation."
     }
+  },
+  {
+    id: "issue-9",
+    ticketId: "#CIVIC-8552",
+    title: "Sparking BESCOM Transformer & Exposed Live Cable Near ITPL Gate",
+    description: "Distribution box door broken open with live low-hanging feeder cable sparking during light drizzle near Hope Farm / ITPL Main Road pedestrian crossing.",
+    category: "Electrical",
+    urgency: "Emergency",
+    status: "Assigned",
+    location: {
+      lat: 12.9698,
+      lng: 77.7499,
+      address: "ITPL Main Road, Hope Farm Junction",
+      neighborhood: "Whitefield",
+      landmark: "Opposite ITPL Main Gate"
+    },
+    mediaUrl: "/images/issue-electric-pole.jpg",
+    beforePhotoUrl: "/images/issue-electric-pole.jpg",
+    afterPhotoUrl: "",
+    reportedAt: "2026-10-03T08:20:00Z",
+    updatedAt: "2026-10-03T08:45:00Z",
+    reporter: {
+      name: "Meera Nair",
+      contact: "meera.nair@example.com",
+      isAnonymous: false
+    },
+    upvotes: 63,
+    hasUpvoted: false,
+    department: "BESCOM (Electricity Supply & Streetlights)",
+    assignedTeam: {
+      name: "BESCOM Quick Response Vehicle (QRV)",
+      leadWorker: "Lineman Manjunath B.",
+      contactNumber: "+91 98860 94432"
+    },
+    eta: "Within 2 Hours",
+    timeline: [
+      {
+        id: "t9-1",
+        status: "Submitted",
+        timestamp: "2026-10-03T08:20:00Z",
+        title: "Emergency Electrical Hazard Logged",
+        description: "Citizen reported exposed live cable sparking near pedestrian crossing.",
+        actor: "Meera Nair",
+        role: "Citizen"
+      },
+      {
+        id: "t9-2",
+        status: "Assigned",
+        timestamp: "2026-10-03T08:45:00Z",
+        title: "BESCOM QRV Dispatched",
+        description: "Feeder isolated remotely; QRV unit en route to replace junction box.",
+        actor: "BESCOM Control Room",
+        role: "Department Head"
+      }
+    ],
+    comments: [],
+    triageMetadata: {
+      confidence: 98,
+      detectedKeywords: ["sparking", "live wire", "exposed", "transformer", "bescom"],
+      reasoning: "Immediate electrocution hazard in high-footfall IT corridor."
+    }
+  },
+  {
+    id: "issue-10",
+    ticketId: "#CIVIC-8560",
+    title: "Uncovered Stormwater Manhole Right Outside School Gate",
+    description: "Heavy concrete manhole cover shattered by a construction tipper, leaving a 3-foot-wide open drain shaft along the Bellandur lake road footpath.",
+    category: "Water & Drainage",
+    urgency: "Emergency",
+    status: "Submitted",
+    location: {
+      lat: 12.9279,
+      lng: 77.6762,
+      address: "Bellandur Main Road, Near Lake View",
+      neighborhood: "Bellandur",
+      landmark: "Near Central School Bus Bay"
+    },
+    mediaUrl: "/images/issue-drain.jpg",
+    beforePhotoUrl: "/images/issue-drain.jpg",
+    afterPhotoUrl: "",
+    reportedAt: "2026-10-03T09:10:00Z",
+    updatedAt: "2026-10-03T09:10:00Z",
+    reporter: {
+      name: "Karthik Reddy",
+      contact: "karthik.r@example.com",
+      isAnonymous: false
+    },
+    upvotes: 54,
+    hasUpvoted: false,
+    department: "BWSSB (Water Supply & Sewerage)",
+    assignedTeam: null,
+    eta: "Immediate Triage Required",
+    timeline: [
+      {
+        id: "t10-1",
+        status: "Submitted",
+        timestamp: "2026-10-03T09:10:00Z",
+        title: "Open Manhole Reported",
+        description: "Emergency alert logged for uncovered drain near school pedestrian zone.",
+        actor: "Karthik Reddy",
+        role: "Citizen"
+      }
+    ],
+    comments: [],
+    triageMetadata: {
+      confidence: 97,
+      detectedKeywords: ["open manhole", "school", "drain", "footpath"],
+      reasoning: "Critical pedestrian fall hazard near school zone."
+    }
+  },
+  {
+    id: "issue-11",
+    ticketId: "#CIVIC-8574",
+    title: "Traffic Signal Malfunction Causing Gridlock at Silk Board",
+    description: "Northbound signal head stuck on red while eastbound shows blinking amber, causing severe cross-traffic bottleneck and near-collisions.",
+    category: "Public Safety",
+    urgency: "High",
+    status: "In Progress",
+    location: {
+      lat: 12.9177,
+      lng: 77.6238,
+      address: "Outer Ring Road & Hosur Road Junction",
+      neighborhood: "BTM Layout",
+      landmark: "Silk Board Flyover Ramp"
+    },
+    mediaUrl: "/images/issue-guardrail.jpg",
+    beforePhotoUrl: "/images/issue-guardrail.jpg",
+    afterPhotoUrl: "",
+    reportedAt: "2026-10-03T07:30:00Z",
+    updatedAt: "2026-10-03T08:15:00Z",
+    reporter: {
+      name: "Sneha Kulkarni",
+      contact: "sneha.k@example.com",
+      isAnonymous: false
+    },
+    upvotes: 41,
+    hasUpvoted: false,
+    department: "Bengaluru Traffic Police & Road Safety",
+    assignedTeam: {
+      name: "BTP Signal Maintenance Cell",
+      leadWorker: "Inspector Harish N.",
+      contactNumber: "+91 98451 22019"
+    },
+    eta: "Today by 2:00 PM",
+    timeline: [
+      {
+        id: "t11-1",
+        status: "Submitted",
+        timestamp: "2026-10-03T07:30:00Z",
+        title: "Signal Failure Reported",
+        description: "Commuter flagged malfunctioning signal controller at Silk Board.",
+        actor: "Sneha Kulkarni",
+        role: "Citizen"
+      },
+      {
+        id: "t11-2",
+        status: "In Progress",
+        timestamp: "2026-10-03T08:15:00Z",
+        title: "Manual Traffic Control & Controller Reset",
+        description: "Traffic constables deployed; signal technician replacing relay board.",
+        actor: "Inspector Harish N.",
+        role: "Field Team"
+      }
+    ],
+    comments: [],
+    triageMetadata: {
+      confidence: 94,
+      detectedKeywords: ["traffic signal", "collision", "gridlock"],
+      reasoning: "Major arterial junction signal outage."
+    }
+  },
+  {
+    id: "issue-12",
+    ticketId: "#CIVIC-8581",
+    title: "Broken Asphalt & Waterlogged Crater Near 4th Block Bus Stop",
+    description: "Deep road depression collecting rainwater just 200m from Sony World junction, forcing buses into the two-wheeler lane.",
+    category: "Infrastructure",
+    urgency: "High",
+    status: "Under Review",
+    location: {
+      lat: 12.9338,
+      lng: 77.6261,
+      address: "100 Feet Road, 4th Block, Koramangala",
+      neighborhood: "Koramangala",
+      landmark: "Near Maharaja Signal"
+    },
+    mediaUrl: "/images/issue-pothole.jpg",
+    beforePhotoUrl: "/images/issue-pothole.jpg",
+    afterPhotoUrl: "",
+    reportedAt: "2026-10-03T06:40:00Z",
+    updatedAt: "2026-10-03T07:20:00Z",
+    reporter: {
+      name: "Vikram Desai",
+      contact: "vikram.d@example.com",
+      isAnonymous: false
+    },
+    upvotes: 33,
+    hasUpvoted: false,
+    department: "BBMP Road Infrastructure",
+    assignedTeam: null,
+    eta: "Within 24 Hours",
+    timeline: [
+      {
+        id: "t12-1",
+        status: "Submitted",
+        timestamp: "2026-10-03T06:40:00Z",
+        title: "Road Crater Reported",
+        description: "Reported deep waterlogged pothole on Koramangala 100 Ft Road.",
+        actor: "Vikram Desai",
+        role: "Citizen"
+      },
+      {
+        id: "t12-2",
+        status: "Under Review",
+        timestamp: "2026-10-03T07:20:00Z",
+        title: "Queued for Cold-Mix Patching",
+        description: "Ward engineer inspecting drainage slope before resurfacing.",
+        actor: "BBMP Control Room",
+        role: "Municipal System"
+      }
+    ],
+    comments: [],
+    triageMetadata: {
+      confidence: 93,
+      detectedKeywords: ["pothole", "crater", "waterlogged", "bus stop"],
+      reasoning: "Arterial corridor pothole affecting public transit."
+    }
+  },
+  {
+    id: "issue-13",
+    ticketId: "#CIVIC-8590",
+    title: "Four Consecutive LED Streetlights Out on 12th Main",
+    description: "Entire stretch between 12th Main and 100 Feet Road in Indiranagar is pitch dark after 7 PM due to timer relay fault.",
+    category: "Electrical",
+    urgency: "Medium",
+    status: "Submitted",
+    location: {
+      lat: 12.9708,
+      lng: 77.6401,
+      address: "12th Main Road, HAL 2nd Stage",
+      neighborhood: "Indiranagar",
+      landmark: "Near CMH Park"
+    },
+    mediaUrl: "/images/issue-electric-pole.jpg",
+    beforePhotoUrl: "/images/issue-electric-pole.jpg",
+    afterPhotoUrl: "",
+    reportedAt: "2026-10-02T20:15:00Z",
+    updatedAt: "2026-10-02T20:15:00Z",
+    reporter: {
+      name: "Divya Menon",
+      contact: "divya.m@example.com",
+      isAnonymous: false
+    },
+    upvotes: 19,
+    hasUpvoted: false,
+    department: "BESCOM (Electricity Supply & Streetlights)",
+    assignedTeam: null,
+    eta: "Within 48 Hours",
+    timeline: [
+      {
+        id: "t13-1",
+        status: "Submitted",
+        timestamp: "2026-10-02T20:15:00Z",
+        title: "Streetlight Outage Logged",
+        description: "Reported dark residential stretch on 12th Main.",
+        actor: "Divya Menon",
+        role: "Citizen"
+      }
+    ],
+    comments: [],
+    triageMetadata: {
+      confidence: 90,
+      detectedKeywords: ["streetlight", "led", "dark"],
+      reasoning: "Scheduled streetlight circuit repair needed."
+    }
+  },
+  {
+    id: "issue-14",
+    ticketId: "#CIVIC-8595",
+    title: "Damaged Park Benches & Cracked Walking Track in Madhavan Park",
+    description: "Two concrete benches near the children's play area have loose bolts and the jogging path tiles are uneven near the south gate.",
+    category: "Parks & Recreation",
+    urgency: "Low",
+    status: "Submitted",
+    location: {
+      lat: 12.9345,
+      lng: 77.5838,
+      address: "3rd Block East, Jayanagar",
+      neighborhood: "Jayanagar",
+      landmark: "Madhavan Park South Entrance"
+    },
+    mediaUrl: "/images/issue-playground.jpg",
+    beforePhotoUrl: "/images/issue-playground.jpg",
+    afterPhotoUrl: "",
+    reportedAt: "2026-10-02T11:30:00Z",
+    updatedAt: "2026-10-02T11:30:00Z",
+    reporter: {
+      name: "Prakash Rao",
+      contact: "prakash.rao@example.com",
+      isAnonymous: false
+    },
+    upvotes: 11,
+    hasUpvoted: false,
+    department: "BBMP Horticulture & Parks",
+    assignedTeam: null,
+    eta: "Scheduled This Week",
+    timeline: [
+      {
+        id: "t14-1",
+        status: "Submitted",
+        timestamp: "2026-10-02T11:30:00Z",
+        title: "Park Maintenance Request Logged",
+        description: "Resident flagged bench repair and walking track leveling.",
+        actor: "Prakash Rao",
+        role: "Citizen"
+      }
+    ],
+    comments: [],
+    triageMetadata: {
+      confidence: 88,
+      detectedKeywords: ["park", "bench", "trail", "playground"],
+      reasoning: "Routine park infrastructure upkeep."
+    }
+  },
+  {
+    id: "issue-15",
+    ticketId: "#CIVIC-8602",
+    title: "Leaking BWSSB Gate Valve & Road Patch Repaired in HSR Sector 2",
+    description: "Underground gate valve leak fixed and asphalt reinstated cleanly by BWSSB and BBMP joint crew.",
+    category: "Water & Drainage",
+    urgency: "High",
+    status: "Resolved",
+    location: {
+      lat: 12.9116,
+      lng: 77.6446,
+      address: "24th Main Road, Sector 2, HSR Layout",
+      neighborhood: "HSR Layout",
+      landmark: "Near NIFT College"
+    },
+    mediaUrl: "/images/issue-water-pipe.jpg",
+    beforePhotoUrl: "/images/issue-water-pipe.jpg",
+    afterPhotoUrl: "https://images.unsplash.com/photo-1528323273322-d81458248d40?auto=format&fit=crop&w=900&q=80",
+    reportedAt: "2026-09-28T10:00:00Z",
+    updatedAt: "2026-09-30T17:30:00Z",
+    reporter: {
+      name: "Aarav Sharma",
+      contact: "aarav.sharma@bengaluru.in",
+      isAnonymous: false
+    },
+    upvotes: 28,
+    hasUpvoted: false,
+    department: "BWSSB (Water Supply & Sewerage)",
+    assignedTeam: {
+      name: "BWSSB Cauvery Pipe & Jetting Unit",
+      leadWorker: "Engineer Ramesh Kumar",
+      contactNumber: "+91 99001 38819"
+    },
+    eta: "Completed",
+    timeline: [
+      {
+        id: "t15-1",
+        status: "Submitted",
+        timestamp: "2026-09-28T10:00:00Z",
+        title: "Water Leak Reported",
+        description: "Citizen reported continuous valve seepage in HSR Sector 2.",
+        actor: "Aarav Sharma",
+        role: "Citizen"
+      },
+      {
+        id: "t15-2",
+        status: "Resolved",
+        timestamp: "2026-09-30T17:30:00Z",
+        title: "Valve Replaced & Surface Restored",
+        description: "New brass gate valve installed and trench resurfaced.",
+        actor: "Engineer Ramesh Kumar",
+        role: "Field Team"
+      }
+    ],
+    comments: [],
+    triageMetadata: {
+      confidence: 95,
+      detectedKeywords: ["water", "leak", "pipe", "bwssb"],
+      reasoning: "Resolved water distribution repair."
+    }
+  },
+  {
+    id: "issue-16",
+    ticketId: "#CIVIC-8610",
+    title: "Fallen Rain Tree Branch Cleared From 15th Cross Footpath",
+    description: "BBMP Forest Cell cleared the fallen branch and restored pedestrian access along 15th Cross, Malleshwaram.",
+    category: "Parks & Recreation",
+    urgency: "Medium",
+    status: "Resolved",
+    location: {
+      lat: 13.0031,
+      lng: 77.5688,
+      address: "15th Cross Road, Margosa Road",
+      neighborhood: "Malleshwaram",
+      landmark: "Near Cluny Convent"
+    },
+    mediaUrl: "/images/issue-tree.jpg",
+    beforePhotoUrl: "/images/issue-tree.jpg",
+    afterPhotoUrl: "https://images.unsplash.com/photo-1528323273322-d81458248d40?auto=format&fit=crop&w=900&q=80",
+    reportedAt: "2026-09-29T06:30:00Z",
+    updatedAt: "2026-09-29T15:00:00Z",
+    reporter: {
+      name: "Nandini Hegde",
+      contact: "nandini.h@example.com",
+      isAnonymous: false
+    },
+    upvotes: 22,
+    hasUpvoted: false,
+    department: "BBMP Horticulture & Parks",
+    assignedTeam: {
+      name: "BBMP Forest Rapid Saw Unit",
+      leadWorker: "Forester Girish K.",
+      contactNumber: "+91 98452 77810"
+    },
+    eta: "Completed",
+    timeline: [
+      {
+        id: "t16-1",
+        status: "Submitted",
+        timestamp: "2026-09-29T06:30:00Z",
+        title: "Fallen Branch Reported",
+        description: "Footpath blocked by fallen branch after overnight rain.",
+        actor: "Nandini Hegde",
+        role: "Citizen"
+      },
+      {
+        id: "t16-2",
+        status: "Resolved",
+        timestamp: "2026-09-29T15:00:00Z",
+        title: "Wood Cleared & Footpath Swept",
+        description: "Logs removed and pedestrian walkway reopened.",
+        actor: "Forester Girish K.",
+        role: "Field Team"
+      }
+    ],
+    comments: [],
+    triageMetadata: {
+      confidence: 92,
+      detectedKeywords: ["tree", "branch", "footpath"],
+      reasoning: "Resolved storm debris clearance."
+    }
   }
 ];
 

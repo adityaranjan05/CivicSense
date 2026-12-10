@@ -42,7 +42,8 @@ export default function AdminDashboard() {
     statuses,
     categories,
     urgencies,
-    forwardIssueEmail
+    forwardIssueEmail,
+    t
   } = useCivic();
 
   const { profile, openLogin, loginAsDemo } = useAuth();
@@ -161,20 +162,20 @@ export default function AdminDashboard() {
           <div>
             <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[11px] font-bold mb-1">
               <Briefcase className="w-3 h-3" />
-              <span>Ward Public Works Command Hub</span>
+              <span>{t('adminHubBadge')}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-              Municipal Operations & Dispatch Board
+              {t('adminBoardTitle')}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Manage incoming citizen grievances, assign maintenance crews, update ETAs, and audit resolution proofs.
+              {t('adminBoardDesc')}
             </p>
 
             {profile?.role === 'admin' ? (
               <div className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 text-xs text-indigo-800 dark:text-indigo-300">
                 <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span>
-                  Active Officer: <strong>{profile.fullName}</strong>
+                  {t('activeOfficer')} <strong>{profile.fullName}</strong>
                   {profile.department && ` • ${profile.department}`}
                 </span>
               </div>
@@ -200,7 +201,7 @@ export default function AdminDashboard() {
               className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-600 transition-colors shadow-xs"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
+              <span>{t('exportCsv')}</span>
             </button>
           </div>
         </div>
@@ -208,19 +209,19 @@ export default function AdminDashboard() {
         {/* 4 Stat Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 rounded-xl p-3.5 transition-colors">
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Tickets Logged</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('totalTicketsLogged')}</div>
             <div className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">{totalIssues}</div>
           </div>
           <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 rounded-xl p-3.5 transition-colors">
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Active Work Orders</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('activeWorkOrders')}</div>
             <div className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">{activeIssues}</div>
           </div>
           <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 rounded-xl p-3.5 transition-colors">
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Resolved Complaints</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('resolvedComplaints')}</div>
             <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{resolvedIssues}</div>
           </div>
           <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 rounded-xl p-3.5 transition-colors">
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Critical Emergencies</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('criticalEmergencies')}</div>
             <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">{emergencyIssues.length}</div>
           </div>
         </div>
@@ -231,7 +232,7 @@ export default function AdminDashboard() {
         <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl p-4 text-xs transition-colors">
           <div className="flex items-center gap-2 font-bold text-rose-800 dark:text-rose-200 mb-2">
             <Flame className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-            <span>High Priority / Emergency Incidents Requiring Dispatch ({emergencyIssues.length})</span>
+            <span>{t('highPriorityDispatch')} ({emergencyIssues.length})</span>
           </div>
           <div className="space-y-2">
             {emergencyIssues.slice(0, 3).map((item) => (
@@ -248,7 +249,7 @@ export default function AdminDashboard() {
                   onClick={() => setSelectedForManage(item)}
                   className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2.5 py-1 rounded text-[11px] whitespace-nowrap transition-colors"
                 >
-                  Dispatch Crew →
+                  {t('dispatchCrew')}
                 </button>
               </div>
             ))}
@@ -259,7 +260,7 @@ export default function AdminDashboard() {
       {/* Department Workload Summary Box */}
       <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm space-y-2.5 transition-colors">
         <h3 className="font-bold text-slate-800 dark:text-slate-200 text-xs sm:text-sm">
-          Department Workload Distribution
+          {t('deptWorkloadTitle')}
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 text-xs">
           {deptWorkload.map((dept) => (
@@ -276,7 +277,7 @@ export default function AdminDashboard() {
                 {dept.department.replace('Department of ', '').replace('Bureau of ', '')}
               </div>
               <div className="flex items-center justify-between mt-1.5 text-[11px]">
-                <span className="text-slate-500 dark:text-slate-400">Active Queue:</span>
+                <span className="text-slate-500 dark:text-slate-400">{t('activeQueue')}</span>
                 <span className="font-bold text-blue-600 dark:text-blue-400">{dept.active}</span>
               </div>
             </div>
@@ -294,7 +295,7 @@ export default function AdminDashboard() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search ticket, title, or address..."
+              placeholder={t('adminSearchPlaceholder')}
               className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-slate-50 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all placeholder:text-slate-400"
             />
           </div>
@@ -305,7 +306,7 @@ export default function AdminDashboard() {
             onChange={(e) => setSelectedDeptFilter(e.target.value)}
             className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer"
           >
-            <option value="All">All Departments</option>
+            <option value="All">{t('allDepartments')}</option>
             {(departments || []).map((d) => (
               <option key={d} value={d}>{d}</option>
             ))}

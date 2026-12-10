@@ -13,7 +13,9 @@ import {
   ChevronRight,
   ChevronDown,
   RotateCcw,
-  Sparkles
+  Sparkles,
+  Layers,
+  Flame
 } from 'lucide-react';
 
 export default function MapExplorer() {
@@ -24,7 +26,8 @@ export default function MapExplorer() {
     categories,
     urgencies,
     statuses,
-    addToast
+    addToast,
+    t
   } = useCivic();
 
   const { user, openLogin } = useAuth();
@@ -43,6 +46,8 @@ export default function MapExplorer() {
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [mapSearch, setMapSearch] = useState('');
   const [focusedIssueId, setFocusedIssueId] = useState(null);
+  const [showHeatmap, setShowHeatmap] = useState(false);
+  const [enableClustering, setEnableClustering] = useState(true);
 
   // Filter issues for the map view
   const filteredIssues = useMemo(() => {
@@ -90,10 +95,10 @@ export default function MapExplorer() {
               </div>
               <div>
                 <h2 className="font-extrabold text-lg text-slate-900 dark:text-white leading-tight">
-                  Bengaluru Municipal Geo-Explorer
+                  {t('mapTitle')}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Real-time geographic distribution of logged citizen grievances across ward sectors
+                  {t('mapSubtitle')}
                 </p>
               </div>
             </div>
@@ -108,7 +113,7 @@ export default function MapExplorer() {
                 type="text"
                 value={mapSearch}
                 onChange={(e) => setMapSearch(e.target.value)}
-                placeholder="Search ticket, ward, keyword..."
+                placeholder={t('mapSearchPlaceholder')}
                 className="w-full text-xs pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
               />
               {mapSearch && (
@@ -128,7 +133,7 @@ export default function MapExplorer() {
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="appearance-none text-xs font-semibold pl-3 pr-8 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
               >
-                <option value="All">All Categories</option>
+                <option value="All">{t('allCategories')}</option>
                 {(categories || []).map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
@@ -143,7 +148,7 @@ export default function MapExplorer() {
                 onChange={(e) => setSelectedUrgency(e.target.value)}
                 className="appearance-none text-xs font-semibold pl-3 pr-8 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
               >
-                <option value="All">All Priorities</option>
+                <option value="All">{t('allPriorities')}</option>
                 {(urgencies || []).map((u) => (
                   <option key={u} value={u}>{u}</option>
                 ))}
@@ -158,7 +163,7 @@ export default function MapExplorer() {
                 onChange={(e) => setSelectedStatus(e.target.value)}
                 className="appearance-none text-xs font-semibold pl-3 pr-8 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
               >
-                <option value="All">All Statuses</option>
+                <option value="All">{t('allStatuses')}</option>
                 {(statuses || []).map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -177,13 +182,43 @@ export default function MapExplorer() {
               </button>
             )}
 
+            {/* Layer Toggles */}
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+              <button
+                type="button"
+                onClick={() => setEnableClustering((prev) => !prev)}
+                className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  enableClustering
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
+                }`}
+                title="Toggle marker clustering"
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>{t('clusters')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowHeatmap((prev) => !prev)}
+                className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  showHeatmap
+                    ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
+                }`}
+                title="Toggle issue hotspot heatmap"
+              >
+                <Flame className="w-3.5 h-3.5" />
+                <span>{t('heatmap')}</span>
+              </button>
+            </div>
+
             {/* Report Button */}
             <button
               onClick={handleOpenReport}
               className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs shadow-emerald-950/20 transition-all whitespace-nowrap cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Report Issue</span>
+              <span>{t('reportIssue')}</span>
             </button>
           </div>
         </div>
@@ -196,14 +231,14 @@ export default function MapExplorer() {
           <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-700/80 text-xs bg-slate-50/50 dark:bg-slate-900/30">
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-slate-900 dark:text-white">
-                {filteredIssues.length} Grievances Found
+                {filteredIssues.length} {t('grievancesFound')}
               </span>
               <span className="text-[10px] font-bold bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full border border-blue-200/60 dark:border-blue-800/40">
-                Live OpenStreetMap
+                {t('liveOsm')}
               </span>
             </div>
             <span className="text-slate-400 dark:text-slate-500 text-[11px]">
-              Click to pinpoint
+              {t('clickToPinpoint')}
             </span>
           </div>
 
@@ -318,6 +353,10 @@ export default function MapExplorer() {
             onSelectIssue={(issue) => setSelectedIssue(issue)}
             height="100%"
             activeMarkerId={focusedIssueId}
+            showHeatmap={showHeatmap}
+            onToggleHeatmap={setShowHeatmap}
+            enableClustering={enableClustering}
+            onToggleClustering={setEnableClustering}
           />
         </div>
       </div>

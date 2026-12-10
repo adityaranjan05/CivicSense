@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useCivic } from '../context/CivicContext';
 import { useAuth } from '../context/AuthContext';
 import { analyzeIssueContent } from '../utils/triageEngine';
@@ -20,7 +20,9 @@ import {
   ThumbsUp,
   Printer,
   FileCheck2,
-  CopyCheck
+  CopyCheck,
+  Mic,
+  Square
 } from 'lucide-react';
 
 export default function ReportWizardModal({ isOpen, onClose }) {
@@ -33,7 +35,9 @@ export default function ReportWizardModal({ isOpen, onClose }) {
     addToast,
     sampleImages,
     categories,
-    urgencies
+    urgencies,
+    language,
+    t
   } = useCivic();
   const { user, profile, openLogin } = useAuth();
 
@@ -59,6 +63,116 @@ export default function ReportWizardModal({ isOpen, onClose }) {
   const [reporterName, setReporterName] = useState(profile?.fullName || '');
   const [reporterContact, setReporterContact] = useState(profile?.phone || profile?.email || '');
   const [isAnonymous, setIsAnonymous] = useState(false);
+
+  // Voice-to-Text state
+  const [isListening, setIsListening] = useState(false);
+  const [voiceLang, setVoiceLang] = useState(() =>
+    language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN'
+  );
+  const [interimTranscript, setInterimTranscript] = useState('');
+  const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    setVoiceLang(language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN');
+  }, [language]);
+
+  const stopVoiceInput = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {}
+      recognitionRef.current = null;
+    }
+    setIsListening(false);
+    setInterimTranscript('');
+  };
+
+  const startVoiceInput = () => {
+    const SpeechRecognition =
+      typeof window !== 'undefined' &&
+      (window.SpeechRecognition || window.webkitSpeechRecognition);
+
+    if (!SpeechRecognition) {
+      addToast(t('voiceNotSupported'), 'warning');
+      return;
+    }
+
+    if (isListening) {
+      stopVoiceInput();
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = voiceLang;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        setInterimTranscript('');
+      };
+
+      recognition.onresult = (event) => {
+        let finalChunk = '';
+        let interimChunk = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalChunk += transcript + ' ';
+          } else {
+            interimChunk += transcript;
+          }
+        }
+
+        if (finalChunk.trim()) {
+          setDescription((prev) => {
+            const next = prev.trim() ? `${prev.trim()} ${finalChunk.trim()}` : finalChunk.trim();
+            const result = analyzeIssueContent(title, next);
+            setCategory(result.category);
+            setUrgency(result.urgency);
+            setTriageNote(
+              `Classification matched: ${result.category} (${result.urgency} Urgency). Keywords detected: ${result.detectedKeywords.join(', ')}`
+            );
+            return next;
+          });
+        }
+        setInterimTranscript(interimChunk);
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== 'aborted') {
+          addToast(`Voice input notice: ${event.error}`, 'warning');
+        }
+        stopVoiceInput();
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        setInterimTranscript('');
+        recognitionRef.current = null;
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch (err) {
+      addToast('Could not start microphone recognition.', 'error');
+      stopVoiceInput();
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen || step !== 3) {
+      stopVoiceInput();
+    }
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {}
+      }
+    };
+  }, [isOpen, step]);
 
   // Detect nearby similar active issues (Smart Deduplication)
   const nearbyDuplicates = useMemo(() => {
@@ -440,17 +554,17 @@ export default function ReportWizardModal({ isOpen, onClose }) {
             <div className="space-y-4">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm">
-                  Step 3: Issue Details & Categorization
+                  {t('step3Title')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Provide a concise title and description. You can click "Auto-Suggest Category" to scan your report for relevant keywords.
+                  {t('step3Subtitle')}
                 </p>
               </div>
 
               {/* Title */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Issue Title <span className="text-rose-500">*</span>
+                  {t('issueTitle')} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -462,11 +576,47 @@ export default function ReportWizardModal({ isOpen, onClose }) {
                 />
               </div>
 
-              {/* Description */}
+              {/* Description + Voice-to-Text */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Detailed Description <span className="text-rose-500">*</span>
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {t('detailedDesc')} <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={voiceLang}
+                      onChange={(e) => setVoiceLang(e.target.value)}
+                      disabled={isListening}
+                      aria-label="Voice input language"
+                      className="text-[11px] font-semibold px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer disabled:opacity-60"
+                    >
+                      <option value="en-IN">EN (India)</option>
+                      <option value="kn-IN">ಕನ್ನಡ (KN)</option>
+                      <option value="hi-IN">हिंदी (HI)</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={startVoiceInput}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                        isListening
+                          ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600'
+                      }`}
+                    >
+                      {isListening ? (
+                        <>
+                          <Square className="w-3 h-3 fill-current" />
+                          <span>{t('stopListening')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                          <span>{t('speakComplaint')}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
                 <textarea
                   rows={3}
                   value={description}
@@ -475,6 +625,14 @@ export default function ReportWizardModal({ isOpen, onClose }) {
                   className="w-full border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-xs bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/30 focus:outline-none"
                   required
                 />
+                {isListening && (
+                  <div className="mt-1.5 flex items-center gap-2 text-[11px] text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 px-2.5 py-1.5 rounded-lg">
+                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0" />
+                    <span className="font-medium">
+                      {interimTranscript ? `"${interimTranscript}"` : t('listeningPrompt')}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Keyword Classifier Helper */}
@@ -491,7 +649,7 @@ export default function ReportWizardModal({ isOpen, onClose }) {
                   className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap self-start sm:self-center shadow-xs cursor-pointer flex items-center gap-1"
                 >
                   <Zap className="w-3.5 h-3.5" />
-                  <span>Auto-Suggest Category</span>
+                  <span>{t('autoSuggestCategory')}</span>
                 </button>
               </div>
 

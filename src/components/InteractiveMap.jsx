@@ -1,6 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
-import { Navigation, RotateCcw, Layers } from 'lucide-react';
+import { MarkerClusterGroup } from 'leaflet.markercluster';
+import { HeatLayer } from 'leaflet.heat';
+import { Navigation, RotateCcw, Layers, Flame } from 'lucide-react';
 import { useCivic } from '../context/CivicContext';
 
 export default function InteractiveMap({
@@ -12,15 +14,45 @@ export default function InteractiveMap({
   center = [12.9716, 77.5946],
   zoom = 12,
   height = '100%',
-  activeMarkerId = null
+  activeMarkerId = null,
+  showHeatmap: controlledShowHeatmap,
+  onToggleHeatmap,
+  enableClustering: controlledEnableClustering,
+  onToggleClustering
 }) {
-  const { theme } = useCivic();
+  const { theme, t } = useCivic();
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const tileLayerRef = useRef(null);
   const markersLayerRef = useRef(null);
+  const clusterLayerRef = useRef(null);
+  const heatLayerRef = useRef(null);
   const pickerMarkerRef = useRef(null);
   const markersMapRef = useRef(new Map());
+
+  const [internalShowHeatmap, setInternalShowHeatmap] = useState(false);
+  const [internalEnableClustering, setInternalEnableClustering] = useState(true);
+
+  const isHeatmapEnabled =
+    typeof controlledShowHeatmap === 'boolean' ? controlledShowHeatmap : internalShowHeatmap;
+  const isClusteringEnabled =
+    typeof controlledEnableClustering === 'boolean' ? controlledEnableClustering : internalEnableClustering;
+
+  const handleToggleHeatmap = () => {
+    if (onToggleHeatmap) {
+      onToggleHeatmap(!isHeatmapEnabled);
+    } else {
+      setInternalShowHeatmap((prev) => !prev);
+    }
+  };
+
+  const handleToggleClustering = () => {
+    if (onToggleClustering) {
+      onToggleClustering(!isClusteringEnabled);
+    } else {
+      setInternalEnableClustering((prev) => !prev);
+    }
+  };
 
   const isDark = theme === 'dark';
 
@@ -104,7 +136,7 @@ export default function InteractiveMap({
     }
   }, [isDark]);
 
-  // Update Markers in Explorer Mode
+  // Update Markers (with optional Marker Clustering) in Explorer Mode
   useEffect(() => {
     if (mode !== 'explorer') return;
     const map = mapInstanceRef.current;
@@ -112,7 +144,53 @@ export default function InteractiveMap({
     if (!map || !markersGroup) return;
 
     markersGroup.clearLayers();
+    if (clusterLayerRef.current) {
+      map.removeLayer(clusterLayerRef.current);
+      clusterLayerRef.current = null;
+    }
     markersMapRef.current.clear();
+
+    const targetGroup = isClusteringEnabled
+      ? new MarkerClusterGroup({
+          maxClusterRadius: 48,
+          spiderfyOnMaxZoom: true,
+          showCoverageOnHover: false,
+          zoomToBoundsOnClick: true,
+          iconCreateFunction: (cluster) => {
+            const childMarkers = cluster.getAllChildMarkers();
+            const count = cluster.getChildCount();
+            const hasEmergency = childMarkers.some(
+              (m) => m.options.urgency === 'Emergency' && m.options.issueStatus !== 'Resolved'
+            );
+            const hasHigh = childMarkers.some(
+              (m) => m.options.urgency === 'High' && m.options.issueStatus !== 'Resolved'
+            );
+
+            const bg = hasEmergency
+              ? 'linear-gradient(135deg, #ef4444, #b91c1c)'
+              : hasHigh
+              ? 'linear-gradient(135deg, #f97316, #c2410c)'
+              : 'linear-gradient(135deg, #2563eb, #1e40af)';
+            const ring = hasEmergency
+              ? 'rgba(239, 68, 68, 0.32)'
+              : hasHigh
+              ? 'rgba(249, 115, 22, 0.32)'
+              : 'rgba(37, 99, 235, 0.28)';
+            const size = count >= 20 ? 44 : count >= 10 ? 38 : 34;
+
+            return L.divIcon({
+              html: `<div class="civic-cluster-badge" style="width:${size}px;height:${size}px;background:${bg};border:2.5px solid ${isDark ? '#0f172a' : '#ffffff'};box-shadow:0 0 0 5px ${ring}, 0 6px 14px rgba(15,23,42,0.28);font-size:${count >= 20 ? 13 : 12}px;">${count}</div>`,
+              className: 'civic-cluster-wrapper',
+              iconSize: [size, size]
+            });
+          }
+        })
+      : markersGroup;
+
+    if (isClusteringEnabled) {
+      clusterLayerRef.current = targetGroup;
+      map.addLayer(targetGroup);
+    }
 
     issues.forEach((issue) => {
       if (!issue.location?.lat || !issue.location?.lng) return;
@@ -161,7 +239,9 @@ export default function InteractiveMap({
       });
 
       const marker = L.marker([issue.location.lat, issue.location.lng], {
-        icon: customIcon
+        icon: customIcon,
+        urgency: issue.urgency,
+        issueStatus: issue.status
       });
 
       // Accessible Popup
@@ -228,10 +308,73 @@ export default function InteractiveMap({
       });
 
       marker.bindPopup(popupDiv, { maxWidth: 280 });
-      markersGroup.addLayer(marker);
+      targetGroup.addLayer(marker);
       markersMapRef.current.set(issue.id, marker);
     });
-  }, [issues, mode, onSelectIssue, isDark]);
+
+    return () => {
+      if (clusterLayerRef.current && map) {
+        map.removeLayer(clusterLayerRef.current);
+        clusterLayerRef.current = null;
+      }
+    };
+  }, [issues, mode, onSelectIssue, isDark, isClusteringEnabled]);
+
+  // Update Hotspot Heatmap Layer in Explorer Mode
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    if (heatLayerRef.current) {
+      map.removeLayer(heatLayerRef.current);
+      heatLayerRef.current = null;
+    }
+
+    if (mode !== 'explorer' || !isHeatmapEnabled) return;
+
+    const urgencyWeights = {
+      Emergency: 1.0,
+      High: 0.78,
+      Medium: 0.52,
+      Low: 0.32
+    };
+
+    const heatPoints = issues
+      .filter((issue) => issue.location?.lat && issue.location?.lng)
+      .map((issue) => {
+        const baseWeight =
+          issue.status === 'Resolved'
+            ? 0.22
+            : urgencyWeights[issue.urgency] || 0.45;
+        const upvoteBoost = Math.min(0.3, (issue.upvotes || 0) * 0.005);
+        return [issue.location.lat, issue.location.lng, Math.min(1.2, baseWeight + upvoteBoost)];
+      });
+
+    if (heatPoints.length > 0) {
+      const heatLayer = new HeatLayer(heatPoints, {
+        radius: 36,
+        blur: 22,
+        maxZoom: 11,
+        max: 0.9,
+        minOpacity: 0.4,
+        gradient: {
+          0.2: '#3b82f6',
+          0.45: '#06b6d4',
+          0.65: '#f59e0b',
+          0.85: '#f97316',
+          1.0: '#ef4444'
+        }
+      }).addTo(map);
+      heatLayerRef.current = heatLayer;
+    }
+
+    return () => {
+      if (heatLayerRef.current && map) {
+        map.removeLayer(heatLayerRef.current);
+        heatLayerRef.current = null;
+      }
+    };
+  }, [issues, mode, isHeatmapEnabled]);
 
   // Handle External Marker Focus
   useEffect(() => {
@@ -239,11 +382,17 @@ export default function InteractiveMap({
     const marker = markersMapRef.current.get(activeMarkerId);
     const map = mapInstanceRef.current;
     if (marker && map) {
-      const latlng = marker.getLatLng();
-      map.flyTo(latlng, 15, { duration: 0.8 });
-      marker.openPopup();
+      if (isClusteringEnabled && clusterLayerRef.current) {
+        clusterLayerRef.current.zoomToShowLayer(marker, () => {
+          marker.openPopup();
+        });
+      } else {
+        const latlng = marker.getLatLng();
+        map.flyTo(latlng, 15, { duration: 0.8 });
+        marker.openPopup();
+      }
     }
-  }, [activeMarkerId, mode]);
+  }, [activeMarkerId, mode, isClusteringEnabled]);
 
   // Draggable Marker in Picker Mode
   useEffect(() => {
@@ -331,30 +480,80 @@ export default function InteractiveMap({
         <div className="pointer-events-auto bg-white/95 dark:bg-slate-900/90 backdrop-blur-md text-slate-800 dark:text-slate-100 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-md border border-slate-200 dark:border-slate-700/80 transition-colors">
           {mode === 'picker'
             ? 'Click or drag the marker to pinpoint the grievance'
-            : `Showing ${issues.length} Civic Issues`}
+            : `${t('showingIssuesPrefix')} ${issues.length} ${t('showingIssuesSuffix')}`}
         </div>
 
         {mode === 'explorer' && (
           <div className="pointer-events-auto hidden sm:flex items-center gap-2.5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-lg shadow-md border border-slate-200 dark:border-slate-700/80 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition-colors">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-xs shadow-red-500/50" />
-              Emergency
+              {t('emergency')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shadow-xs shadow-orange-500/50" />
-              High
+              {t('high')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-xs shadow-blue-500/50" />
-              Active
+              {t('active')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50" />
-              Resolved
+              {t('resolved')}
             </span>
           </div>
         )}
+
+        {mode === 'explorer' && isHeatmapEnabled && (
+          <div className="pointer-events-auto hidden sm:flex items-center gap-2 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-lg shadow-md border border-slate-200 dark:border-slate-700/80 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition-colors">
+            <span className="font-semibold text-orange-600 dark:text-orange-400 flex items-center gap-1">
+              <Flame className="w-3 h-3" />
+              {t('hotspotDensity')}
+            </span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">{t('low')}</span>
+            <span
+              className="w-20 h-2 rounded-full"
+              style={{
+                background: 'linear-gradient(90deg, #3b82f6 0%, #06b6d4 30%, #f59e0b 65%, #f97316 85%, #ef4444 100%)'
+              }}
+            />
+            <span className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">{t('critical')}</span>
+          </div>
+        )}
       </div>
+
+      {/* Floating Map Layer Toggles (Clusters & Hotspot Heatmap) */}
+      {mode === 'explorer' && (
+        <div className="absolute top-3 right-3 z-[400] flex items-center gap-1.5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md p-1 rounded-xl shadow-md border border-slate-200 dark:border-slate-700/80">
+          <button
+            type="button"
+            onClick={handleToggleClustering}
+            title="Toggle marker clustering"
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              isClusteringEnabled
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{t('clusters')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleHeatmap}
+            title="Toggle issue density hotspot heatmap"
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              isHeatmapEnabled
+                ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{t('heatmap')}</span>
+          </button>
+        </div>
+      )}
 
       {/* Quick Map Controls */}
       <div className="absolute bottom-4 left-3 z-[400] flex items-center gap-2">
@@ -364,7 +563,7 @@ export default function InteractiveMap({
           className="bg-white/95 dark:bg-slate-800/95 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 rounded-lg shadow-md border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 text-xs font-medium transition-all"
         >
           <Navigation className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-          <span>My GPS</span>
+          <span>{t('myGps')}</span>
         </button>
 
         <button
@@ -373,7 +572,7 @@ export default function InteractiveMap({
           className="bg-white/95 dark:bg-slate-800/95 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 px-2.5 py-1.5 rounded-lg shadow-md border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 text-xs font-medium transition-all"
         >
           <RotateCcw className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <span className="hidden sm:inline">Reset City View</span>
+          <span className="hidden sm:inline">{t('resetCityView')}</span>
         </button>
       </div>
     </div>

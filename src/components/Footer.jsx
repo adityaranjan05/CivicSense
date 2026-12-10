@@ -1,7 +1,10 @@
 import React from 'react';
 import { Phone, Shield } from 'lucide-react';
+import { useCivic } from '../context/CivicContext';
 
 export default function Footer() {
+  const { t } = useCivic();
+
   return (
     <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 mt-14 text-xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
@@ -16,10 +19,10 @@ export default function Footer() {
               <span className="font-extrabold text-base text-white tracking-tight">CivicFix</span>
             </div>
             <p className="text-slate-400 leading-relaxed text-xs">
-              CivicFix is an online municipal grievance reporting and public works monitoring system designed to bridge citizens and ward engineers with transparent real-time tracking.
+              {t('footerDesc')}
             </p>
             <p className="text-slate-500 text-[11px]">
-              Built with React 19, Tailwind CSS v4, Leaflet Maps, and Supabase.
+              {t('footerTech')}
             </p>
           </div>
 
@@ -27,27 +30,27 @@ export default function Footer() {
           <div className="space-y-3">
             <h4 className="font-bold text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-blue-400" />
-              <span>Bengaluru Municipal Helplines</span>
+              <span>{t('helplinesTitle')}</span>
             </h4>
             <ul className="space-y-2 text-xs text-slate-300">
               <li className="flex items-center justify-between py-1 border-b border-slate-800">
-                <span>Emergency Police / Ambulance:</span>
+                <span>{t('helplinePolice')}</span>
                 <span className="font-bold text-rose-400">112</span>
               </li>
               <li className="flex items-center justify-between py-1 border-b border-slate-800">
-                <span>BBMP Grievance Control Room:</span>
+                <span>{t('helplineBbmp')}</span>
                 <span className="font-semibold text-blue-300">1533 / 080-22660000</span>
               </li>
               <li className="flex items-center justify-between py-1 border-b border-slate-800">
-                <span>BWSSB Water &amp; Sewage Helpline:</span>
+                <span>{t('helplineBwssb')}</span>
                 <span className="font-semibold text-blue-300">1916</span>
               </li>
               <li className="flex items-center justify-between py-1 border-b border-slate-800">
-                <span>BESCOM Electricity Helpline:</span>
+                <span>{t('helplineBescom')}</span>
                 <span className="font-semibold text-amber-300">1912</span>
               </li>
               <li className="flex items-center justify-between py-1">
-                <span>Bengaluru Traffic Police (BTP):</span>
+                <span>{t('helplineBtp')}</span>
                 <span className="font-semibold text-blue-300">1095</span>
               </li>
             </ul>
@@ -56,7 +59,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
-          <p>© {new Date().getFullYear()} CivicFix · Bengaluru Municipal Grievance Redressal System</p>
+          <p>© {new Date().getFullYear()} {t('footerCopyright')}</p>
           <p>Powered by Supabase · Leaflet · React</p>
         </div>
       </div>

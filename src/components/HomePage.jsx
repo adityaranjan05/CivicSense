@@ -62,12 +62,12 @@ function StatCard({ label, value, icon: Icon, color, bg }) {
 // ─── Citizen Home ─────────────────────────────────────────────────────────────
 
 function CitizenHome() {
-  const { issues, setActiveTab, setIsReportModalOpen, userKarma, setIsKarmaModalOpen } = useCivic();
+  const { issues, setActiveTab, setIsReportModalOpen, userKarma, setIsKarmaModalOpen, t } = useCivic();
   const { profile, user } = useAuth();
 
   const firstName = profile?.fullName?.split(' ')[0] || 'Citizen';
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? t('goodMorning') : hour < 17 ? t('goodAfternoon') : t('goodEvening');
 
   // My issues: match by userId (real accounts) or by name (demo citizen fallback)
   const myIssues = (issues || []).filter(i =>
@@ -113,7 +113,7 @@ function CitizenHome() {
             <p className="text-blue-200 text-sm font-medium">{greeting},</p>
             <h1 className="text-2xl sm:text-3xl font-extrabold mt-0.5">{firstName} 👋</h1>
             <p className="text-blue-100 text-sm mt-2 max-w-md">
-              Help make Bengaluru better. Report an issue, endorse your neighbors' reports, or verify resolved tickets to earn Karma.
+              {t('citizenHeroDesc')}
             </p>
           </div>
           <button
@@ -121,20 +121,20 @@ function CitizenHome() {
             className="flex items-center gap-2 px-5 py-2.5 bg-white text-blue-700 font-bold text-sm rounded-xl hover:bg-blue-50 active:scale-95 transition-all shadow-sm cursor-pointer whitespace-nowrap self-start sm:self-auto"
           >
             <PlusCircle className="w-4 h-4" />
-            Report Issue
+            {t('reportIssue')}
           </button>
         </div>
       </div>
 
       {/* My Issue Stats */}
       <div>
-        <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-3">My Activity</h2>
+        <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-3">{t('myActivity')}</h2>
         <div className="grid grid-cols-3 gap-4">
-          <StatCard label="Issues Reported" value={myIssues.length} icon={FileText}
+          <StatCard label={t('issuesReported')} value={myIssues.length} icon={FileText}
             color="text-blue-600 dark:text-blue-400" bg="bg-blue-50 dark:bg-blue-950/40" />
-          <StatCard label="Open / Active" value={myActive} icon={Clock}
+          <StatCard label={t('openActive')} value={myActive} icon={Clock}
             color="text-amber-600 dark:text-amber-400" bg="bg-amber-50 dark:bg-amber-950/40" />
-          <StatCard label="Resolved" value={myResolved} icon={CheckCircle2}
+          <StatCard label={t('resolved')} value={myResolved} icon={CheckCircle2}
             color="text-emerald-600 dark:text-emerald-400" bg="bg-emerald-50 dark:bg-emerald-950/40" />
         </div>
       </div>
@@ -144,29 +144,29 @@ function CitizenHome() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Inbox className="w-5 h-5 text-blue-500" />
-            <h2 className="font-bold text-slate-800 dark:text-slate-100">My Reported Issues</h2>
+            <h2 className="font-bold text-slate-800 dark:text-slate-100">{t('myReportedIssues')}</h2>
           </div>
           <button
             onClick={() => setActiveTab('feed')}
             className="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
           >
-            Browse all →
+            {t('browseAll')}
           </button>
         </div>
 
         {myIssues.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-slate-400">
             <MapPin className="w-10 h-10 mb-3 text-slate-300 dark:text-slate-700" />
-            <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">No issues reported yet</p>
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">{t('noIssuesYet')}</p>
             <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 text-center max-w-xs">
-              Spot a problem in your neighbourhood? Report it and help the community.
+              {t('noIssuesDesc')}
             </p>
             <button
               onClick={() => setIsReportModalOpen(true)}
               className="mt-4 flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5" />
-              Report your first issue
+              {t('reportFirstIssue')}
             </button>
           </div>
         ) : (
@@ -210,14 +210,14 @@ function CitizenHome() {
 
       {/* Quick Actions */}
       <div>
-        <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-4">Quick Actions</h2>
+        <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-4">{t('quickActions')}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <QuickActionCard
             icon={PlusCircle}
             iconColor="text-emerald-600 dark:text-emerald-400"
             iconBg="bg-emerald-50 dark:bg-emerald-950/50"
-            title="Report an Issue"
-            desc="Submit a civic hazard with photo, location and categorisation."
+            title={t('qaReportTitle')}
+            desc={t('qaReportDesc')}
             label="4-step wizard"
             labelColor="bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300"
             onClick={() => setIsReportModalOpen(true)}
@@ -226,8 +226,8 @@ function CitizenHome() {
             icon={Zap}
             iconColor="text-blue-600 dark:text-blue-400"
             iconBg="bg-blue-50 dark:bg-blue-950/50"
-            title="Grievance Feed"
-            desc="Browse, search, and endorse civic issues reported across Bengaluru."
+            title={t('qaFeedTitle')}
+            desc={t('qaFeedDesc')}
             label={`${issues.filter(i => i.status !== 'Resolved').length} active`}
             labelColor="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300"
             onClick={() => setActiveTab('feed')}
@@ -236,8 +236,8 @@ function CitizenHome() {
             icon={Map}
             iconColor="text-indigo-600 dark:text-indigo-400"
             iconBg="bg-indigo-50 dark:bg-indigo-950/50"
-            title="Map Explorer"
-            desc="View all reported issues on a live Leaflet map with urgency pins."
+            title={t('qaMapTitle')}
+            desc={t('qaMapDesc')}
             label="Interactive"
             labelColor="bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300"
             onClick={() => setActiveTab('map')}
@@ -246,8 +246,8 @@ function CitizenHome() {
             icon={Trophy}
             iconColor="text-amber-600 dark:text-amber-400"
             iconBg="bg-amber-50 dark:bg-amber-950/50"
-            title="Ward Rankings"
-            desc="See which wards are resolving fastest and which need more attention."
+            title={t('qaWardsTitle')}
+            desc={t('qaWardsDesc')}
             label="198 wards"
             labelColor="bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300"
             onClick={() => setActiveTab('wards')}
@@ -263,22 +263,22 @@ function CitizenHome() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Star className="w-5 h-5 text-amber-500" />
-              <h2 className="font-bold text-slate-800 dark:text-slate-100">Your Civic Karma</h2>
+              <h2 className="font-bold text-slate-800 dark:text-slate-100">{t('yourCivicKarma')}</h2>
             </div>
             <button
               onClick={() => setIsKarmaModalOpen(true)}
               className="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
             >
-              View badges →
+              {t('viewBadges')}
             </button>
           </div>
           <div className="flex items-end gap-3 mb-4">
             <span className="text-4xl font-extrabold text-slate-900 dark:text-white">
               {userKarma?.points || 0}
             </span>
-            <span className="text-slate-500 dark:text-slate-400 text-sm pb-1 font-medium">points</span>
+            <span className="text-slate-500 dark:text-slate-400 text-sm pb-1 font-medium">{t('pointsLabel')}</span>
             <span className="ml-auto text-sm font-bold text-amber-600 dark:text-amber-400 pb-1">
-              Level {Math.floor((userKarma?.points || 0) / 100) + 1}
+              {t('levelLabel')} {Math.floor((userKarma?.points || 0) / 100) + 1}
             </span>
           </div>
           <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
@@ -289,9 +289,9 @@ function CitizenHome() {
           </div>
           <div className="grid grid-cols-3 gap-3 text-center">
             {[
-              { label: 'Reports', value: userKarma?.reportsCount || 0, color: 'text-blue-600 dark:text-blue-400' },
-              { label: 'Endorsed', value: userKarma?.endorsementsCount || 0, color: 'text-emerald-600 dark:text-emerald-400' },
-              { label: 'Verified', value: userKarma?.verificationsCount || 0, color: 'text-indigo-600 dark:text-indigo-400' }
+              { label: t('karmaReports'), value: userKarma?.reportsCount || 0, color: 'text-blue-600 dark:text-blue-400' },
+              { label: t('karmaEndorsed'), value: userKarma?.endorsementsCount || 0, color: 'text-emerald-600 dark:text-emerald-400' },
+              { label: t('karmaVerified'), value: userKarma?.verificationsCount || 0, color: 'text-indigo-600 dark:text-indigo-400' }
             ].map(({ label, value, color }) => (
               <div key={label} className="bg-slate-50 dark:bg-slate-800 rounded-xl py-3">
                 <p className={`text-xl font-extrabold ${color}`}>{value}</p>
@@ -306,19 +306,19 @@ function CitizenHome() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Flame className="w-5 h-5 text-rose-500" />
-              <h2 className="font-bold text-slate-800 dark:text-slate-100">Top City Issues</h2>
+              <h2 className="font-bold text-slate-800 dark:text-slate-100">{t('topCityIssues')}</h2>
             </div>
             <button
               onClick={() => setActiveTab('feed')}
               className="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
             >
-              View all →
+              {t('viewAll')}
             </button>
           </div>
           {trending.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-slate-400">
               <CheckCircle2 className="w-10 h-10 mb-2 text-emerald-400" />
-              <p className="text-sm font-medium">All issues resolved!</p>
+              <p className="text-sm font-medium">{t('allIssuesResolved')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -359,12 +359,12 @@ function CitizenHome() {
 // ─── Admin Home ───────────────────────────────────────────────────────────────
 
 function AdminHome() {
-  const { issues, setActiveTab } = useCivic();
+  const { issues, setActiveTab, t } = useCivic();
   const { profile } = useAuth();
 
   const firstName = profile?.fullName?.split(' ')[0] || 'Official';
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? t('goodMorning') : hour < 17 ? t('goodAfternoon') : t('goodEvening');
 
   const total      = (issues || []).length;
   const pending    = (issues || []).filter(i => i && i.status === 'Pending').length;
@@ -403,12 +403,12 @@ function AdminHome() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <ShieldCheck className="w-4 h-4 text-violet-200" />
-              <span className="text-violet-200 text-xs font-bold uppercase tracking-wider">Municipal Official</span>
+              <span className="text-violet-200 text-xs font-bold uppercase tracking-wider">{t('municipalOfficial')}</span>
             </div>
             <p className="text-indigo-200 text-sm font-medium">{greeting},</p>
             <h1 className="text-2xl sm:text-3xl font-extrabold mt-0.5">{firstName} 👋</h1>
             <p className="text-indigo-100 text-sm mt-2 max-w-md">
-              Welcome to the BBMP Operations Centre. Manage open tickets, dispatch field crews, and track city-wide resolution progress.
+              {t('adminHeroDesc')}
             </p>
           </div>
           <button
@@ -416,7 +416,7 @@ function AdminHome() {
             className="flex items-center gap-2 px-5 py-2.5 bg-white text-indigo-700 font-bold text-sm rounded-xl hover:bg-indigo-50 active:scale-95 transition-all shadow-sm cursor-pointer whitespace-nowrap self-start sm:self-auto"
           >
             <LayoutDashboard className="w-4 h-4" />
-            Open Admin Console
+            {t('openAdminConsole')}
           </button>
         </div>
       </div>
@@ -432,10 +432,10 @@ function AdminHome() {
           </div>
           <div className="flex-1">
             <p className="text-sm font-bold text-red-800 dark:text-red-300">
-              {emergency} Emergency / High-Priority Issue{emergency > 1 ? 's' : ''} Require Action
+              {emergency} {t('adminAlertAction')}
             </p>
             <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">
-              Click to open the Admin Console and manage these tickets immediately.
+              {t('adminAlertSub')}
             </p>
           </div>
           <ArrowRight className="w-4 h-4 text-red-500 shrink-0" />
@@ -444,19 +444,19 @@ function AdminHome() {
 
       {/* City-wide stats */}
       <div>
-        <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-3">City Overview</h2>
+        <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-3">{t('cityOverview')}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          <StatCard label="Total Reported" value={total} icon={MapPin}
+          <StatCard label={t('totalReported')} value={total} icon={MapPin}
             color="text-blue-600 dark:text-blue-400" bg="bg-blue-50 dark:bg-blue-950/40" />
-          <StatCard label="Pending" value={pending} icon={Clock}
+          <StatCard label={t('pendingLabel')} value={pending} icon={Clock}
             color="text-amber-600 dark:text-amber-400" bg="bg-amber-50 dark:bg-amber-950/40" />
-          <StatCard label="In Progress" value={inProgress} icon={Activity}
+          <StatCard label={t('inProgressLabel')} value={inProgress} icon={Activity}
             color="text-indigo-600 dark:text-indigo-400" bg="bg-indigo-50 dark:bg-indigo-950/40" />
-          <StatCard label="Resolved" value={resolved} icon={CheckCircle2}
+          <StatCard label={t('resolved')} value={resolved} icon={CheckCircle2}
             color="text-emerald-600 dark:text-emerald-400" bg="bg-emerald-50 dark:bg-emerald-950/40" />
-          <StatCard label="Emergency/High" value={emergency} icon={AlertTriangle}
+          <StatCard label={t('emergencyHighLabel')} value={emergency} icon={AlertTriangle}
             color="text-red-600 dark:text-red-400" bg="bg-red-50 dark:bg-red-950/40" />
-          <StatCard label="Resolution Rate" value={`${resRate}%`} icon={TrendingUp}
+          <StatCard label={t('resolutionRateLabel')} value={`${resRate}%`} icon={TrendingUp}
             color="text-violet-600 dark:text-violet-400" bg="bg-violet-50 dark:bg-violet-950/40" />
         </div>
       </div>
@@ -469,19 +469,19 @@ function AdminHome() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Inbox className="w-5 h-5 text-indigo-500" />
-              <h2 className="font-bold text-slate-800 dark:text-slate-100">Recent Open Tickets</h2>
+              <h2 className="font-bold text-slate-800 dark:text-slate-100">{t('recentOpenTickets')}</h2>
             </div>
             <button
               onClick={() => setActiveTab('admin')}
               className="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
             >
-              Manage all →
+              {t('manageAll')}
             </button>
           </div>
           {recentOpen.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-slate-400">
               <CheckCircle2 className="w-10 h-10 mb-2 text-emerald-400" />
-              <p className="text-sm font-medium">All tickets resolved!</p>
+              <p className="text-sm font-medium">{t('allTicketsResolved')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -518,10 +518,10 @@ function AdminHome() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
           <div className="flex items-center gap-2 mb-4">
             <Activity className="w-5 h-5 text-violet-500" />
-            <h2 className="font-bold text-slate-800 dark:text-slate-100">Issues by Department</h2>
+            <h2 className="font-bold text-slate-800 dark:text-slate-100">{t('issuesByDept')}</h2>
           </div>
           {deptBreakdown.length === 0 ? (
-            <p className="text-xs text-slate-400 text-center py-8">No data yet</p>
+            <p className="text-xs text-slate-400 text-center py-8">{t('noDataYet')}</p>
           ) : (
             <div className="space-y-3">
               {deptBreakdown.map(([dept, count]) => (

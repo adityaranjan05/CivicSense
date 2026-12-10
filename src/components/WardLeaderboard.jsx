@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 export default function WardLeaderboard() {
-  const { issues, setActiveTab, setFilter, wardsConfig } = useCivic();
+  const { issues, setActiveTab, setFilter, wardsConfig, t } = useCivic();
   const [selectedMetric, setSelectedMetric] = useState('rate'); // 'rate' | 'turnaround' | 'satisfaction'
 
   // Standard Bengaluru Ward Configurations
@@ -168,25 +168,25 @@ export default function WardLeaderboard() {
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40 text-xs font-bold">
               <Trophy className="w-3.5 h-3.5 text-amber-500" />
-              <span>BBMP Municipal Ward Accountability Index</span>
+              <span>{t('wardBadge')}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              Bengaluru Ward Performance Leaderboard
+              {t('wardTitle')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Transparent evaluation of ward public works divisions across South, East, West, Bommanahalli, and Mahadevapura zones based on resolution velocity, SLA adherence, and citizen satisfaction.
+              {t('wardDesc')}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-center min-w-[130px]">
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">City Redressal Rate</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{t('cityRedressalRate')}</div>
               <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
                 {cityResolutionRate}%
               </div>
             </div>
             <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-center min-w-[140px]">
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">Top Performing Ward</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{t('topPerformingWard')}</div>
               <div className="text-xs font-black text-blue-600 dark:text-blue-400 truncate mt-1">
                 {topWard?.name.replace('Ward ', '')}
               </div>
@@ -197,7 +197,7 @@ export default function WardLeaderboard() {
         {/* Metric Selector Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-slate-100 dark:border-slate-700/60 text-xs">
           <span className="font-bold text-slate-700 dark:text-slate-300">
-            Sort Rankings By:
+            {t('sortRankingsBy')}
           </span>
           <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 bg-slate-50 dark:bg-slate-900/60">
             <button
@@ -208,7 +208,7 @@ export default function WardLeaderboard() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              Resolution Rate %
+              {t('metricRate')}
             </button>
             <button
               onClick={() => setSelectedMetric('turnaround')}
@@ -218,7 +218,7 @@ export default function WardLeaderboard() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              Fastest Turnaround SLA
+              {t('metricTurnaround')}
             </button>
             <button
               onClick={() => setSelectedMetric('satisfaction')}
@@ -228,7 +228,7 @@ export default function WardLeaderboard() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              Citizen Satisfaction ★
+              {t('metricSatisfaction')}
             </button>
           </div>
         </div>

@@ -42,7 +42,8 @@ export default function CitizenFeed() {
     categories,
     urgencies,
     statuses,
-    addToast
+    addToast,
+    t
   } = useCivic();
 
   const { user, openLogin } = useAuth();
@@ -200,13 +201,13 @@ export default function CitizenFeed() {
           <div className="space-y-2.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-xs font-semibold shadow-2xs">
               <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>Government of Karnataka • BBMP Public Works & Redressal</span>
+              <span>{t('feedBadge')}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Community Grievance & Ward Public Works
+              {t('feedTitle')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-              Direct municipal reporting for potholes, garbage hazards, broken streetlights, or drainage overflow across all Bengaluru wards. Endorse existing complaints to accelerate engineer dispatch.
+              {t('feedDesc')}
             </p>
           </div>
 
@@ -216,7 +217,7 @@ export default function CitizenFeed() {
               className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm shadow-emerald-950/20 transition-all cursor-pointer whitespace-nowrap"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Report Grievance</span>
+              <span>{t('reportGrievance')}</span>
             </button>
           </div>
         </div>
@@ -226,7 +227,7 @@ export default function CitizenFeed() {
           {/* Card 1: Total */}
           <div className="bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700/60 rounded-xl p-4 transition-all hover:border-blue-300 dark:hover:border-slate-600">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Complaints</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('totalComplaints')}</span>
               <span className="p-1.5 rounded-lg bg-blue-100/80 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400">
                 <Layers className="w-4 h-4" />
               </span>
@@ -236,14 +237,14 @@ export default function CitizenFeed() {
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-              <span>Across 8 BBMP zones</span>
+              <span>{t('acrossZones')}</span>
             </div>
           </div>
 
           {/* Card 2: Active */}
           <div className="bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700/60 rounded-xl p-4 transition-all hover:border-amber-300 dark:hover:border-slate-600">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">In Progress Queue</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('inProgressQueue')}</span>
               <span className="p-1.5 rounded-lg bg-amber-100/80 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400">
                 <Activity className="w-4 h-4" />
               </span>
@@ -253,14 +254,14 @@ export default function CitizenFeed() {
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              <span>Awaiting engineer fix</span>
+              <span>{t('awaitingFix')}</span>
             </div>
           </div>
 
           {/* Card 3: Resolved */}
           <div className="bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700/60 rounded-xl p-4 transition-all hover:border-emerald-300 dark:hover:border-slate-600">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Verified Resolved</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('verifiedResolved')}</span>
               <span className="p-1.5 rounded-lg bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
@@ -269,14 +270,14 @@ export default function CitizenFeed() {
               {resolvedCount}
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
-              <span>{resolutionRate}% resolution rate</span>
+              <span>{resolutionRate}{t('resolutionRateSuffix')}</span>
             </div>
           </div>
 
           {/* Card 4: Critical */}
           <div className="bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700/60 rounded-xl p-4 transition-all hover:border-rose-300 dark:hover:border-slate-600">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Emergency Triage</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('emergencyTriage')}</span>
               <span className="p-1.5 rounded-lg bg-rose-100/80 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400">
                 <Flame className="w-4 h-4" />
               </span>
@@ -286,7 +287,7 @@ export default function CitizenFeed() {
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
-              <span>Priority dispatch</span>
+              <span>{t('priorityDispatch')}</span>
             </div>
           </div>
         </div>
@@ -302,7 +303,7 @@ export default function CitizenFeed() {
               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-750'
           }`}
         >
-          ✨ All Grievances
+          {t('chipAll')}
         </button>
 
         <button
@@ -313,7 +314,7 @@ export default function CitizenFeed() {
               : 'bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/30'
           }`}
         >
-          🚨 Emergency Only
+          {t('chipEmergency')}
         </button>
 
         <button
@@ -324,7 +325,7 @@ export default function CitizenFeed() {
               : 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50 hover:bg-amber-50 dark:hover:bg-amber-950/30'
           }`}
         >
-          ⏳ Under Repair
+          {t('chipInProgress')}
         </button>
 
         <button
@@ -335,7 +336,7 @@ export default function CitizenFeed() {
               : 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
           }`}
         >
-          ✅ Verified Fixed
+          {t('chipResolved')}
         </button>
 
         <button
@@ -346,7 +347,7 @@ export default function CitizenFeed() {
               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-750'
           }`}
         >
-          🛣️ Roads & Potholes
+          {t('chipRoads')}
         </button>
 
         <button
@@ -357,7 +358,7 @@ export default function CitizenFeed() {
               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-750'
           }`}
         >
-          🚯 Solid Waste
+          {t('chipWaste')}
         </button>
 
         <button
@@ -368,7 +369,7 @@ export default function CitizenFeed() {
               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-750'
           }`}
         >
-          ⚡ BESCOM Power
+          {t('chipElectricity')}
         </button>
 
         <button
@@ -379,7 +380,7 @@ export default function CitizenFeed() {
               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-750'
           }`}
         >
-          🚰 BWSSB Water
+          {t('chipWater')}
         </button>
       </div>
 
@@ -394,7 +395,7 @@ export default function CitizenFeed() {
               type="text"
               value={filter.search}
               onChange={(e) => setFilter({ ...filter, search: e.target.value })}
-              placeholder="Search by title, location landmark, or ticket #CIVIC..."
+              placeholder={t('feedSearchPlaceholder')}
               className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
             />
             {filter.search && (
@@ -416,7 +417,7 @@ export default function CitizenFeed() {
                 onChange={(e) => setFilter({ ...filter, category: e.target.value })}
                 className="appearance-none pl-3 pr-8 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
               >
-                <option value="All">All Categories</option>
+                <option value="All">{t('allCategories')}</option>
                 {(categories || []).map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
@@ -431,7 +432,7 @@ export default function CitizenFeed() {
                 onChange={(e) => setFilter({ ...filter, urgency: e.target.value })}
                 className="appearance-none pl-3 pr-8 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
               >
-                <option value="All">All Priorities</option>
+                <option value="All">{t('allPriorities')}</option>
                 {(urgencies || []).map((u) => (
                   <option key={u} value={u}>{u}</option>
                 ))}
@@ -446,7 +447,7 @@ export default function CitizenFeed() {
                 onChange={(e) => setFilter({ ...filter, status: e.target.value })}
                 className="appearance-none pl-3 pr-8 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
               >
-                <option value="All">All Statuses</option>
+                <option value="All">{t('allStatuses')}</option>
                 {(statuses || []).map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -461,9 +462,9 @@ export default function CitizenFeed() {
                 onChange={(e) => setFilter({ ...filter, sortBy: e.target.value })}
                 className="appearance-none pl-3 pr-8 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
               >
-                <option value="upvotes">Sort: Endorsements</option>
-                <option value="newest">Sort: Recently Logged</option>
-                <option value="urgency">Sort: High Urgency First</option>
+                <option value="upvotes">{t('sortEndorsements')}</option>
+                <option value="newest">{t('sortNewest')}</option>
+                <option value="urgency">{t('sortUrgency')}</option>
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>

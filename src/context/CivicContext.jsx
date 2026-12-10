@@ -25,12 +25,15 @@ import {
   updateUserKarmaInBackend
 } from '../services/civicBackend';
 import { dispatchIssueEmail, getDepartmentRoute } from '../services/emailDispatchService';
+import { createTranslator } from '../utils/i18n';
 
 const CivicContext = createContext();
 
 const LOCAL_STORAGE_KEY = 'civicfix_issues_bengaluru_v2';
+const SEED_VERSION_KEY = 'civicfix_seed_v3_done';
 const NOTIFICATIONS_KEY = 'civicfix_notifications_bengaluru_v1';
 const THEME_KEY = 'civicfix_theme_preference';
+const LANGUAGE_KEY = 'civicfix_language_preference';
 const OFFLINE_QUEUE_KEY = 'civicfix_offline_queue_v1';
 const KARMA_KEY = 'civicfix_user_karma_v1';
 
@@ -59,6 +62,28 @@ export function CivicProvider({ children }) {
     }
     return 'light';
   });
+
+  // Language State: 'en' | 'kn' | 'hi'
+  const [language, setLanguage] = useState(() => {
+    try {
+      const stored = localStorage.getItem(LANGUAGE_KEY);
+      if (stored === 'en' || stored === 'kn' || stored === 'hi') return stored;
+    } catch (e) {}
+    return 'en';
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LANGUAGE_KEY, language);
+      document.documentElement.lang = language;
+    } catch (e) {}
+  }, [language]);
+
+  const toggleLanguage = () => {
+    setLanguage((prev) => (prev === 'en' ? 'kn' : prev === 'kn' ? 'hi' : 'en'));
+  };
+
+  const t = createTranslator(language);
 
   // Online / Offline PWA state
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
@@ -153,7 +178,7 @@ export function CivicProvider({ children }) {
         if (Array.isArray(parsed) && parsed.length > 0) {
           const sanitized = parsed.filter((i) => i && i.id && i.title && i.title.trim().length > 0);
           if (sanitized.length > 0) {
-            return sanitized.map((i) => {
+            const normalized = sanitized.map((i) => {
               if (i.mediaUrl && i.mediaUrl.includes('photo-1541888946425-d0fbb1861593')) {
                 return {
                   ...i,
@@ -163,6 +188,19 @@ export function CivicProvider({ children }) {
               }
               return i;
             });
+
+            // Merge new demo issues once if upgrading from an earlier dataset
+            const seedDone = localStorage.getItem(SEED_VERSION_KEY);
+            if (!seedDone) {
+              const existingIds = new Set(normalized.map((i) => i.id));
+              const missingDemos = INITIAL_ISSUES.filter((d) => !existingIds.has(d.id));
+              localStorage.setItem(SEED_VERSION_KEY, '1');
+              if (missingDemos.length > 0) {
+                return [...normalized, ...missingDemos];
+              }
+            }
+
+            return normalized;
           }
         }
       }
@@ -238,9 +276,14 @@ export function CivicProvider({ children }) {
 
         if (isMounted) {
           if (backendIssues && backendIssues.length > 0) {
+            const backendIds = new Set(backendIssues.map((b) => b.id));
+            const missingDemos = INITIAL_ISSUES.filter((d) => !backendIds.has(d.id));
+            if (missingDemos.length > 0) {
+              seedIssuesToBackend(missingDemos);
+            }
+
             setIssues((prevLocal) => {
               // Preserve any locally created issues that may not have synced to backend yet
-              const backendIds = new Set(backendIssues.map((b) => b.id));
               const localUnsynced = (prevLocal || []).filter(
                 (loc) => loc && loc.id && !backendIds.has(loc.id)
               );
@@ -883,6 +926,10 @@ export function CivicProvider({ children }) {
         theme,
         setTheme,
         toggleTheme,
+        language,
+        setLanguage,
+        toggleLanguage,
+        t,
         isOnline,
         offlineQueue,
         isBackendConnected,
