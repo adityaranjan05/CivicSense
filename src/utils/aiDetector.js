@@ -1,0 +1,1 @@
+export { analyzeIssueContent } from './triageEngine';
