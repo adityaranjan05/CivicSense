@@ -23,12 +23,14 @@ import {
   ChevronDown,
   Home,
   Languages,
-  Check
+  Check,
+  Download,
+  Search
 } from 'lucide-react';
 import NotificationDrawer from './NotificationDrawer';
 import UserProfileModal from './UserProfileModal';
 
-export default function Header() {
+export default function Header({ onOpenQuickSearch }) {
   const {
     role,
     setRole,
@@ -47,7 +49,9 @@ export default function Header() {
     offlineQueue,
     userKarma,
     setIsKarmaModalOpen,
-    isBackendConnected
+    isBackendConnected,
+    canInstallApp,
+    promptInstallApp
   } = useCivic();
 
   const {
@@ -229,6 +233,18 @@ export default function Header() {
                 <span className="hidden xl:inline text-[10px] font-medium text-amber-600/80 dark:text-amber-400/80">pts</span>
               </button>
 
+              {/* Install App CTA (shown when browser supports PWA install) */}
+              {canInstallApp && (
+                <button
+                  onClick={promptInstallApp}
+                  className="hidden sm:inline-flex items-center gap-1.5 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 text-xs font-bold px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  title="Install CivicFix as an App"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden xl:inline">Install App</span>
+                </button>
+              )}
+
               {/* Primary Report Issue CTA */}
               <button
                 onClick={handleOpenReport}
@@ -268,8 +284,21 @@ export default function Header() {
                 </button>
               )}
 
-              {/* Utility Icon Group (Language, Theme, Notifications, Reset Demo) */}
+              {/* Utility Icon Group (Search, Language, Theme, Notifications, Reset Demo) */}
               <div className="flex items-center gap-1 sm:gap-1.5 border-l border-slate-200 dark:border-slate-800 pl-2 sm:pl-3">
+                {/* Quick Search Trigger (Ctrl+K) */}
+                {onOpenQuickSearch && (
+                  <button
+                    type="button"
+                    onClick={onOpenQuickSearch}
+                    className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="Quick Search (Ctrl+K)"
+                    aria-label="Quick Search"
+                  >
+                    <Search className="w-4 h-4" />
+                  </button>
+                )}
+
                 {/* Language Switcher (EN / ಕನ್ನಡ / हिंदी) */}
                 <div className="relative" ref={langMenuRef}>
                   <button

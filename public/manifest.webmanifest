@@ -1,0 +1,19 @@
+{
+  "name": "CivicFix — Bengaluru Civic Grievance Platform",
+  "short_name": "CivicFix",
+  "description": "Report municipal issues, track resolutions in real time, and view Bengaluru ward performance.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

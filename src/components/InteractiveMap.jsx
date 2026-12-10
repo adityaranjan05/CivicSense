@@ -75,7 +75,6 @@ export default function InteractiveMap({
       attributionControl: false
     });
 
-    // Standard OpenStreetMap Layer (no API key needed)
     const tileLayer = L.tileLayer(osmTileUrl, {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors'

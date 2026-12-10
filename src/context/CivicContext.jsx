@@ -96,6 +96,83 @@ export function CivicProvider({ children }) {
     }
   });
 
+  // PWA Install Prompt State
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e);
+    };
+    const handleAppInstalled = () => {
+      setDeferredInstallPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const promptInstallApp = async () => {
+    if (!deferredInstallPrompt) return false;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setDeferredInstallPrompt(null);
+    }
+    return outcome === 'accepted';
+  };
+
+  // Desktop Browser Notification Permission & Emergency Alert Helper
+  const [browserNotifPermission, setBrowserNotifPermission] = useState(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
+
+  const requestBrowserNotifications = async () => {
+    if (typeof Notification === 'undefined') {
+      addToast('Desktop notifications are not supported in this browser.', 'warning');
+      return 'unsupported';
+    }
+    try {
+      const result = await Notification.requestPermission();
+      setBrowserNotifPermission(result);
+      if (result === 'granted') {
+        addToast('Desktop Emergency Alerts enabled! You will be notified of critical hazards.', 'success');
+      } else if (result === 'denied') {
+        addToast('Notification permission blocked. Enable it in browser site settings.', 'warning');
+      }
+      return result;
+    } catch (e) {
+      return 'default';
+    }
+  };
+
+  const notifyEmergencyDesktop = (issue) => {
+    if (
+      typeof Notification === 'undefined' ||
+      Notification.permission !== 'granted' ||
+      !issue ||
+      issue.urgency !== 'Emergency'
+    ) {
+      return;
+    }
+    try {
+      const notif = new Notification(`🚨 Emergency Civic Alert: ${issue.ticketId || ''}`, {
+        body: `${issue.title} — ${issue.location?.neighborhood || 'Bengaluru'}`,
+        icon: '/favicon.svg',
+        tag: issue.id
+      });
+      notif.onclick = () => {
+        window.focus();
+        setSelectedIssue(issue);
+        notif.close();
+      };
+    } catch (e) {}
+  };
+
   // Backend connection status
   const [isBackendConnected, setIsBackendConnected] = useState(false);
 
@@ -342,6 +419,7 @@ export function CivicProvider({ children }) {
         const incoming = fromDbIssue(payload.new);
         setIssues((prev) => {
           if (prev.some((i) => i.id === incoming.id)) return prev;
+          notifyEmergencyDesktop(incoming);
           return [incoming, ...prev];
         });
       } else if (payload.eventType === 'UPDATE' && payload.new) {
@@ -559,6 +637,7 @@ export function CivicProvider({ children }) {
     } else {
       setIssues((prev) => [createdIssue, ...prev]);
       addToast(`Issue ${ticketId} successfully submitted! Awaiting municipal verification.`, 'success');
+      notifyEmergencyDesktop(createdIssue);
       // Sync to live Supabase backend
       createIssueInBackend(createdIssue);
     }
@@ -932,6 +1011,10 @@ export function CivicProvider({ children }) {
         t,
         isOnline,
         offlineQueue,
+        canInstallApp: Boolean(deferredInstallPrompt),
+        promptInstallApp,
+        browserNotifPermission,
+        requestBrowserNotifications,
         isBackendConnected,
         userKarma,
         awardKarma,

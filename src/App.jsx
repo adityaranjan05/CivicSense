@@ -1,21 +1,32 @@
-import React from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { CivicProvider, useCivic } from './context/CivicContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LandingPage from './components/LandingPage';
 import Header from './components/Header';
 import HomePage from './components/HomePage';
-import CitizenFeed from './components/CitizenFeed';
-import MapExplorer from './components/MapExplorer';
-import AdminDashboard from './components/AdminDashboard';
-import WardLeaderboard from './components/WardLeaderboard';
-import ReportWizardModal from './components/ReportWizardModal';
-import IssueDetailModal from './components/IssueDetailModal';
-import ReceiptModal from './components/ReceiptModal';
-import CivicKarmaModal from './components/CivicKarmaModal';
 import AuthModal from './components/AuthModal';
 import ToastContainer from './components/ToastContainer';
 import Footer from './components/Footer';
 import { WifiOff, Loader2 } from 'lucide-react';
+
+// Code-split heavy views and modals for faster initial load
+const CitizenFeed = lazy(() => import('./components/CitizenFeed'));
+const MapExplorer = lazy(() => import('./components/MapExplorer'));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+const WardLeaderboard = lazy(() => import('./components/WardLeaderboard'));
+const ReportWizardModal = lazy(() => import('./components/ReportWizardModal'));
+const IssueDetailModal = lazy(() => import('./components/IssueDetailModal'));
+const ReceiptModal = lazy(() => import('./components/ReceiptModal'));
+const CivicKarmaModal = lazy(() => import('./components/CivicKarmaModal'));
+const QuickSearchModal = lazy(() => import('./components/QuickSearchModal'));
+
+function ViewFallback() {
+  return (
+    <div className="flex items-center justify-center min-h-[45vh]">
+      <Loader2 className="w-7 h-7 text-blue-500 animate-spin" />
+    </div>
+  );
+}
 
 // ── Main App Layout (only rendered after sign-in) ─────────────────────────────
 function MainLayout() {
@@ -25,6 +36,8 @@ function MainLayout() {
     setIsReportModalOpen,
     selectedIssue,
     setSelectedIssue,
+    selectedForManage,
+    setSelectedForManage,
     receiptIssue,
     setReceiptIssue,
     isKarmaModalOpen,
@@ -32,6 +45,55 @@ function MainLayout() {
     isOnline,
     offlineQueue
   } = useCivic();
+
+  const { isAuthModalOpen, closeAuthModal } = useAuth();
+  const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
+
+  // Global keyboard shortcuts: Ctrl+K / Cmd+K for Quick Search, Esc to close active modal
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsQuickSearchOpen((prev) => !prev);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (isQuickSearchOpen) {
+          setIsQuickSearchOpen(false);
+        } else if (receiptIssue) {
+          setReceiptIssue(null);
+        } else if (selectedIssue) {
+          setSelectedIssue(null);
+        } else if (isReportModalOpen) {
+          setIsReportModalOpen(false);
+        } else if (isKarmaModalOpen) {
+          setIsKarmaModalOpen(false);
+        } else if (selectedForManage) {
+          setSelectedForManage(null);
+        } else if (isAuthModalOpen) {
+          closeAuthModal();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    isQuickSearchOpen,
+    receiptIssue,
+    selectedIssue,
+    isReportModalOpen,
+    isKarmaModalOpen,
+    selectedForManage,
+    isAuthModalOpen,
+    setReceiptIssue,
+    setSelectedIssue,
+    setIsReportModalOpen,
+    setIsKarmaModalOpen,
+    setSelectedForManage,
+    closeAuthModal
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-[#0f172a] text-slate-900 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-blue-500/20 selection:text-blue-600 dark:selection:text-blue-400">
@@ -48,28 +110,41 @@ function MainLayout() {
         </div>
       )}
 
-      <Header />
+      <Header onOpenQuickSearch={() => setIsQuickSearchOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
-        {activeTab === 'home'  && <HomePage />}
-        {activeTab === 'feed'  && <CitizenFeed />}
-        {activeTab === 'map'   && <MapExplorer />}
-        {activeTab === 'wards' && <WardLeaderboard />}
-        {activeTab === 'admin' && <AdminDashboard />}
-        {!['home', 'feed', 'map', 'wards', 'admin'].includes(activeTab) && <HomePage />}
+        <Suspense fallback={<ViewFallback />}>
+          {activeTab === 'home'  && <HomePage />}
+          {activeTab === 'feed'  && <CitizenFeed />}
+          {activeTab === 'map'   && <MapExplorer />}
+          {activeTab === 'wards' && <WardLeaderboard />}
+          {activeTab === 'admin' && <AdminDashboard />}
+          {!['home', 'feed', 'map', 'wards', 'admin'].includes(activeTab) && <HomePage />}
+        </Suspense>
       </main>
 
-      <ReportWizardModal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} />
+      <Suspense fallback={null}>
+        {isReportModalOpen && (
+          <ReportWizardModal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} />
+        )}
 
-      {selectedIssue && (
-        <IssueDetailModal issue={selectedIssue} onClose={() => setSelectedIssue(null)} />
-      )}
+        {selectedIssue && (
+          <IssueDetailModal issue={selectedIssue} onClose={() => setSelectedIssue(null)} />
+        )}
 
-      {receiptIssue && (
-        <ReceiptModal issue={receiptIssue} onClose={() => setReceiptIssue(null)} />
-      )}
+        {receiptIssue && (
+          <ReceiptModal issue={receiptIssue} onClose={() => setReceiptIssue(null)} />
+        )}
 
-      <CivicKarmaModal isOpen={isKarmaModalOpen} onClose={() => setIsKarmaModalOpen(false)} />
+        {isKarmaModalOpen && (
+          <CivicKarmaModal isOpen={isKarmaModalOpen} onClose={() => setIsKarmaModalOpen(false)} />
+        )}
+
+        {isQuickSearchOpen && (
+          <QuickSearchModal isOpen={isQuickSearchOpen} onClose={() => setIsQuickSearchOpen(false)} />
+        )}
+      </Suspense>
+
       <AuthModal />
       <ToastContainer />
       <Footer />
