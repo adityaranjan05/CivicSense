@@ -312,8 +312,14 @@ export function CivicProvider({ children }) {
   // 6. Selected issue for admin management drawer
   const [selectedForManage, setSelectedForManage] = useState(null);
 
-  // 7. Report an Issue modal open/close
+  // 7. Report an Issue modal open/close & optional pre-filled draft (e.g. from Help Bot)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [reportDraft, setReportDraft] = useState(null);
+
+  const openReportWithDraft = (draft = null) => {
+    setReportDraft(draft);
+    setIsReportModalOpen(true);
+  };
 
   // 8. Filters State
   const [filter, setFilter] = useState({
@@ -1043,6 +1049,9 @@ export function CivicProvider({ children }) {
         setSelectedForManage,
         isReportModalOpen,
         setIsReportModalOpen,
+        reportDraft,
+        setReportDraft,
+        openReportWithDraft,
         filter,
         setFilter,
         addIssue,

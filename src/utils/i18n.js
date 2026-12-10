@@ -172,7 +172,18 @@ export const TRANSLATIONS = {
     voiceNotSupported: 'Voice input is not supported in this browser. Please type your description.',
     autoSuggestCategory: 'Auto-Suggest Category',
     categoryLabel: 'Category',
-    urgencyLabel: 'Urgency Level'
+    urgencyLabel: 'Urgency Level',
+
+    // Help Bot
+    helpBotTitle: 'CivicFix Assistant',
+    helpBotSubtitle: 'Ask about tickets, helplines & reporting',
+    helpBotWelcome:
+      "Hi! I'm the CivicFix Assistant. Ask me to check a #CIVIC ticket, classify an issue, show Bengaluru helplines, or guide you through the app.",
+    helpBotPlaceholder: 'Ask about #CIVIC ticket, pothole, 112, Karma...',
+    helpBotCloudBadge: 'Supabase AI',
+    helpBotLocalBadge: 'Smart Offline Mode',
+    helpBotClear: 'Clear chat',
+    helpBotOpenAria: 'Open CivicFix Help Assistant'
   },
   kn: {
     // Brand & Header
@@ -347,7 +358,18 @@ export const TRANSLATIONS = {
     voiceNotSupported: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಟೈಪ್ ಮಾಡಿ.',
     autoSuggestCategory: 'ಸ್ವಯಂ ವರ್ಗೀಕರಿಸಿ',
     categoryLabel: 'ವರ್ಗ',
-    urgencyLabel: 'ತುರ್ತು ಮಟ್ಟ'
+    urgencyLabel: 'ತುರ್ತು ಮಟ್ಟ',
+
+    // Help Bot
+    helpBotTitle: 'CivicFix ಸಹಾಯಕ',
+    helpBotSubtitle: 'ಟಿಕೆಟ್, ಸಹಾಯವಾಣಿ ಮತ್ತು ದೂರು ಮಾರ್ಗದರ್ಶನ',
+    helpBotWelcome:
+      'ನಮಸ್ಕಾರ! ನಾನು CivicFix ಸಹಾಯಕ. #CIVIC ಟಿಕೆಟ್ ಸ್ಥಿತಿ, ದೂರು ವರ್ಗೀಕರಣ, ಬೆಂಗಳೂರು ಸಹಾಯವಾಣಿಗಳು ಅಥವಾ ಆ್ಯಪ್ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಕೇಳಿ.',
+    helpBotPlaceholder: '#CIVIC ಟಿಕೆಟ್, ಗುಂಡಿ, 112, ಕರ್ಮ ಬಗ್ಗೆ ಕೇಳಿ...',
+    helpBotCloudBadge: 'Supabase AI',
+    helpBotLocalBadge: 'ಆಫ್‌ಲೈನ್ ಸ್ಮಾರ್ಟ್ ಮೋಡ್',
+    helpBotClear: 'ಚಾಟ್ ಅಳಿಸಿ',
+    helpBotOpenAria: 'CivicFix ಸಹಾಯಕರನ್ನು ತೆರೆಯಿರಿ'
   },
   hi: {
     // Brand & Header
@@ -522,7 +544,18 @@ export const TRANSLATIONS = {
     voiceNotSupported: 'इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है। कृपया टाइप करें।',
     autoSuggestCategory: 'स्वतः श्रेणी चुनें',
     categoryLabel: 'श्रेणी',
-    urgencyLabel: 'आपातकालीन स्तर'
+    urgencyLabel: 'आपातकालीन स्तर',
+
+    // Help Bot
+    helpBotTitle: 'CivicFix सहायक',
+    helpBotSubtitle: 'टिकट, हेल्पलाइन और शिकायत सहायता',
+    helpBotWelcome:
+      'नमस्ते! मैं CivicFix सहायक हूँ। मुझसे #CIVIC टिकट की स्थिति, समस्या वर्गीकरण, बेंगलुरु हेल्पलाइन या ऐप मार्गदर्शन के बारे में पूछें।',
+    helpBotPlaceholder: '#CIVIC टिकट, गड्ढा, 112, कर्म के बारे में पूछें...',
+    helpBotCloudBadge: 'Supabase AI',
+    helpBotLocalBadge: 'स्मार्ट ऑफ़लाइन मोड',
+    helpBotClear: 'चैट साफ़ करें',
+    helpBotOpenAria: 'CivicFix सहायक खोलें'
   }
 };
 

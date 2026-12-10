@@ -45,7 +45,13 @@ const dummyClient = {
     insert: () => Promise.resolve({ data: [], error: null }),
     update: () => Promise.resolve({ data: [], error: null }),
     delete: () => Promise.resolve({ data: [], error: null })
-  })
+  }),
+  functions: {
+    invoke: async () => ({
+      data: null,
+      error: new Error('Supabase credentials not configured.')
+    })
+  }
 };
 
 export const supabase = isSupabaseConfigured
