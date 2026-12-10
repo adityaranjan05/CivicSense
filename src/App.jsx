@@ -19,6 +19,7 @@ const IssueDetailModal = lazy(() => import('./components/IssueDetailModal'));
 const ReceiptModal = lazy(() => import('./components/ReceiptModal'));
 const CivicKarmaModal = lazy(() => import('./components/CivicKarmaModal'));
 const QuickSearchModal = lazy(() => import('./components/QuickSearchModal'));
+const HelpBotWidget = lazy(() => import('./components/HelpBotWidget'));
 
 function ViewFallback() {
   return (
@@ -34,6 +35,7 @@ function MainLayout() {
     activeTab,
     isReportModalOpen,
     setIsReportModalOpen,
+    setReportDraft,
     selectedIssue,
     setSelectedIssue,
     selectedForManage,
@@ -67,6 +69,7 @@ function MainLayout() {
           setSelectedIssue(null);
         } else if (isReportModalOpen) {
           setIsReportModalOpen(false);
+          setReportDraft(null);
         } else if (isKarmaModalOpen) {
           setIsKarmaModalOpen(false);
         } else if (selectedForManage) {
@@ -90,6 +93,7 @@ function MainLayout() {
     setReceiptIssue,
     setSelectedIssue,
     setIsReportModalOpen,
+    setReportDraft,
     setIsKarmaModalOpen,
     setSelectedForManage,
     closeAuthModal
@@ -125,7 +129,13 @@ function MainLayout() {
 
       <Suspense fallback={null}>
         {isReportModalOpen && (
-          <ReportWizardModal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} />
+          <ReportWizardModal
+            isOpen={isReportModalOpen}
+            onClose={() => {
+              setIsReportModalOpen(false);
+              setReportDraft(null);
+            }}
+          />
         )}
 
         {selectedIssue && (
@@ -143,6 +153,8 @@ function MainLayout() {
         {isQuickSearchOpen && (
           <QuickSearchModal isOpen={isQuickSearchOpen} onClose={() => setIsQuickSearchOpen(false)} />
         )}
+
+        <HelpBotWidget />
       </Suspense>
 
       <AuthModal />

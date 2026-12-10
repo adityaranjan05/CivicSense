@@ -37,7 +37,8 @@ export default function ReportWizardModal({ isOpen, onClose }) {
     categories,
     urgencies,
     language,
-    t
+    t,
+    reportDraft
   } = useCivic();
   const { user, profile, openLogin } = useAuth();
 
@@ -204,22 +205,22 @@ export default function ReportWizardModal({ isOpen, onClose }) {
     addToast(`Endorsed existing issue ${duplicate.ticketId} (+10 Karma). Priority escalated!`, 'success');
   };
 
-  // Reset form when modal opens
+  // Reset form when modal opens (pre-filling from Help Bot draft if provided)
   useEffect(() => {
     if (isOpen) {
       setStep(1);
-      setTitle('');
-      setDescription('');
-      setCategory('Infrastructure');
-      setUrgency('Medium');
-      setTriageNote(null);
+      setTitle(reportDraft?.title || '');
+      setDescription(reportDraft?.description || '');
+      setCategory(reportDraft?.category || 'Infrastructure');
+      setUrgency(reportDraft?.urgency || 'Medium');
+      setTriageNote(reportDraft?.triageNote || null);
       setSubmittedIssue(null);
       setMediaUrl(sampleImages?.[0]?.url || '');
       setImageFileName('');
       setReporterName(profile?.fullName || '');
       setReporterContact(profile?.phone || profile?.email || '');
     }
-  }, [isOpen, profile]);
+  }, [isOpen, profile, reportDraft]);
 
   if (!isOpen) return null;
 
